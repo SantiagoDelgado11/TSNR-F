@@ -1,0 +1,92 @@
+# Configuración base de TSNR. Los demás archivos de configs/ la heredan con
+# `base: base.yaml` y solo cambian el método.
+#
+# El modelo directo (operator) y la red (model) son los de GSNR; la
+# reconstrucción es la de TSNR: x_hat = A^+ y + sum_j P_N Pi_j G_j(A^T y).
+
+method: T2            # B1 | B3 | T1 | T2 | G | GC   (B0 y B2 no se entrenan: ver eval.py)
+                      # tsnr_f = TSNR-F, solo con imágenes (configs/celeba/): la red a la resolución de las medidas
+
+data:
+  dataset: cifar      # cifar: campos (k=1) de CIFAR-10 en el toro | celeba: imágenes RGB (k=0); ver configs/celeba/
+  size: 32            # lado de la malla (resolución nativa de CIFAR-10)
+  kind: sol           # sol (a) | coupled (b) | indep (c)
+  n_train: null       # nº de campos de entrenamiento; null = los 45 000
+  margin: 3           # píxeles de la ventana de los potenciales
+  chroma: cb          # canal de croma para phi: cb | cr
+  grad_fraction: 0.5  # fracción de energía de la parte gradiente en los mixtos
+  root: null          # celeba: carpeta de los datos; null = datasets/celeba
+  resize: stretch     # celeba: stretch (redimensionar sin recortar, como GSNR) | center_crop
+  n_pool: 10000       # celeba: imágenes de entrenamiento que se cargan (GSNR usa 10 000); n_train elige entre ellas
+  n_val: 1000         # celeba: imágenes de la validación oficial; null = las 19 867
+  n_test: null        # celeba: imágenes del test oficial; null = las 19 962
+
+operator:             # y = A x + w, por componente del campo
+  type: sr            # de GSNR: sr | mosaic | cs | blur.  De TSNR: kspace | points
+  factor: 4           # sr: factor de submuestreo (GSNR usa 4)
+  sr_mode: average    # sr: average (media por bloque, el de GSNR) | decimate
+  sigma: 1.0          # blur: desviación del núcleo gaussiano, en celdas (GSNR: 1, 2, 3)
+  rcond: 0.05         # blur: corte relativo de la SVD truncada que define A^+ y el espacio nulo.
+                      #       El desenfoque no tiene espacio nulo exacto: úsalo con ruido (noise_std)
+  cs_ratio: 0.1       # cs: fracción m / n de filas de Hadamard medidas (GSNR usa 0.1)
+  fraction: 0.25      # kspace: fracción de frecuencias medidas; points: fracción de aristas
+  mask: uniform       # kspace: uniform | variable (densidad decreciente con la frecuencia)
+  mask_seed: 0        # kspace y points
+  noise_std: 0.0      # desviación del ruido blanco w en las medidas (el campo tiene RMS 1)
+
+model:                # la red de GSNR
+  base_channel: 64    # ancho C de UNetLeon (GSNR usa 64)
+  padding: zeros      # zeros (GSNR) | circular (periódico, como el toro)
+  input: adjoint      # lo que ve la red: adjoint = A^T y (GSNR) | pinv = A^+ y
+  heads: all          # T2: all = las tres cabezas | auto = la física apaga tipos enteros: sin cabeza
+                      #     gradiente cuando el campo es solenoidal (data.kind: sol), donde Pi_g x = 0
+
+loss:
+  weights: {g: 1.0, c: 1.0, h: 1.0}
+  weighting: fixed    # fixed | variance (cada término entre la varianza de su componente) |
+                      # uncertainty (incertidumbre homocedástica: un log sigma_j^2 aprendible por componente)
+  lam: 0.0            # peso del regularizador h(T); 0 = apagado
+  tau: 1.0            # h(l) = 1 - exp(-tau * l)
+  cheb_degree: 30
+
+gsnr:                 # solo para el método G
+  p: 0.6              # fracción de modos nulos en S (se elige con coverage.py)
+  modes: auto         # blur y kspace: auto = c en datos solenoidales, gc en mixtos
+  graph: periodic     # sr/mosaic/cs/points: grafo de 4 vecinos periodic (toro) | open (con bordes, como GSNR)
+  max_pixels: null    # imágenes: mayor número de píxeles H*W con el que se calcula la S densa (null = 8192,
+                      #   hasta 64 x 64). A 128 x 128 (16384) pide unos 17 GB de RAM y varios minutos al arrancar
+
+cheb:                 # filtro polinomial sin matrices F = P_N h(T) P_N, T = P_N L P_N.
+                      # Es la S de GSNR sin autovectores (method: GC, GSNR-Chebyshev)
+  laplacian: graph    # graph: L de la descomposición (L_0 del grafo en imágenes, L_1 en el toro) | identity: L = I |
+                      # component (solo con heads): cada cabeza j filtra con su parte del laplaciano,
+                      #   T_j = P_N Pi_j L Pi_j P_N (L_g = d0 d0^T, L_c = d1^T d1): el TSNR propuesto, configs/TP.yaml
+  filter: step        # step: el escalón de GSNR, suavizado | heat: exp(-tau l) | identity: h = 1
+  cutoff: auto        # step: autovalor de corte. auto = se calibra para que el filtro deje pasar la fracción
+                      #       gsnr.p del espacio nulo, como la S de GSNR (el espectro de L está en [0, 8],
+                      #       o [0, 12] con 8 vecinos)
+  width: 0.5          # step: anchura de la transición
+  tau: 0.5            # heat
+  degree: 20          # grado del polinomio de Chebyshev (productos por T en cada aplicación)
+  heads: false        # T1 y T2: un filtro h_j(T) en la salida de cada cabeza no armónica,
+                      #          x_hat = A^+ y + sum_j P_N h_j(T) P_N Pi_j G_j   (false = la ec. 2 tal cual)
+  learnable: false    # coeficientes de Chebyshev aprendibles: la forma de h (GC) o de cada h_j (con heads)
+                      # se entrena con la red, partiendo de `filter`
+
+graph:                # solo k=0 (imágenes): el grafo de L_0, para la S de GSNR y los filtros de Chebyshev
+  neighbors: 4        # 4 | 8 vecinos (grid_4nn / grid_8nn de GSNR)
+  boundary: open      # open (imagen con bordes, como GSNR) | periodic
+
+train:
+  steps: 10000
+  epochs: null        # si no es null, el presupuesto es epochs * (n_train // batch_size) pasos y `steps` no cuenta
+  batch_size: 32
+  lr: 0.001
+  scheduler: cosine   # cosine (de lr a 0 en `steps` pasos) | constant (como GSNR)
+  eval_every: 500     # pasos entre evaluaciones sobre validación
+  eval_epochs: null   # con `epochs`: épocas entre evaluaciones (en vez de eval_every)
+  patience: null      # parada temprana: nº de evaluaciones sin mejorar; null = apagada
+  seed: 0
+
+device: cuda
+out: results/runs

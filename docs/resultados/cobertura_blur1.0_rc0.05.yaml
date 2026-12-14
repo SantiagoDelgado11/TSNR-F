@@ -1,0 +1,220 @@
+split: val
+operator:
+  type: blur
+  sigma: 1.0
+  rcond: 0.05
+  factor: 4
+  sr_mode: average
+  cs_ratio: 0.1
+  fraction: 0.25
+  mask: uniform
+  mask_seed: 0
+  noise_std: 0.0
+curves:
+  sol:
+    S: modos de Hodge c
+    null_energy_fraction: 0.11745140057294523
+    rows:
+    - p: 0.02
+      p_eff: 0.022429906542056073
+      rank: 12
+      coverage: 0.06845062530504713
+      nrmse_ceiling: 0.3244157114241708
+    - p: 0.05
+      p_eff: 0.059813084112149535
+      rank: 32
+      coverage: 0.1471176313070363
+      nrmse_ceiling: 0.31044020259390226
+    - p: 0.1
+      p_eff: 0.1308411214953271
+      rank: 70
+      coverage: 0.2656565535295492
+      nrmse_ceiling: 0.2879428361105034
+    - p: 0.15
+      p_eff: 0.15327102803738318
+      rank: 82
+      coverage: 0.28972901813460855
+      nrmse_ceiling: 0.28303481419047705
+    - p: 0.2
+      p_eff: 0.205607476635514
+      rank: 110
+      coverage: 0.3515356613935811
+      nrmse_ceiling: 0.27025613456992575
+    - p: 0.3
+      p_eff: 0.3102803738317757
+      rank: 166
+      coverage: 0.496608642771187
+      nrmse_ceiling: 0.23810269272885043
+    - p: 0.4
+      p_eff: 0.4
+      rank: 214
+      coverage: 0.6188098858577208
+      nrmse_ceiling: 0.20732550428736377
+    - p: 0.5
+      p_eff: 0.5121495327102804
+      rank: 274
+      coverage: 0.7495496780677678
+      nrmse_ceiling: 0.16816860321288435
+    - p: 0.6
+      p_eff: 0.6018691588785047
+      rank: 322
+      coverage: 0.8322756387877949
+      nrmse_ceiling: 0.1376419441578043
+    - p: 0.7
+      p_eff: 0.7065420560747664
+      rank: 378
+      coverage: 0.9076406244549675
+      nrmse_ceiling: 0.10207460668773283
+    - p: 0.8
+      p_eff: 0.811214953271028
+      rank: 434
+      coverage: 0.9572090186383775
+      nrmse_ceiling: 0.0693113240853392
+    - p: 0.9
+      p_eff: 0.908411214953271
+      rank: 486
+      coverage: 0.9872395522138427
+      nrmse_ceiling: 0.037548338363339914
+    - p: 1.0
+      p_eff: 1.0
+      rank: 535
+      coverage: 1.0
+      nrmse_ceiling: 1.1552134823206926e-16
+  coupled:
+    S: modos de Hodge g+c
+    null_energy_fraction: 0.09102193305757932
+    rows:
+    - p: 0.02
+      p_eff: 0.022429906542056073
+      rank: 24
+      coverage: 0.07455765517610477
+      nrmse_ceiling: 0.28352981207479633
+    - p: 0.05
+      p_eff: 0.059813084112149535
+      rank: 64
+      coverage: 0.15763213383619962
+      nrmse_ceiling: 0.2705773052314462
+    - p: 0.1
+      p_eff: 0.1308411214953271
+      rank: 140
+      coverage: 0.28034058079858554
+      nrmse_ceiling: 0.2500389185787637
+    - p: 0.15
+      p_eff: 0.15327102803738318
+      rank: 164
+      coverage: 0.3047699481749702
+      nrmse_ceiling: 0.24565480684739555
+    - p: 0.2
+      p_eff: 0.205607476635514
+      rank: 220
+      coverage: 0.3670765816489196
+      nrmse_ceiling: 0.23426731832711684
+    - p: 0.3
+      p_eff: 0.3102803738317757
+      rank: 332
+      coverage: 0.5114246213408129
+      nrmse_ceiling: 0.2058809937518676
+    - p: 0.4
+      p_eff: 0.4
+      rank: 428
+      coverage: 0.6310825625251592
+      nrmse_ceiling: 0.17905663390423238
+    - p: 0.5
+      p_eff: 0.5121495327102804
+      rank: 548
+      coverage: 0.7568238427845637
+      nrmse_ceiling: 0.14546122498580952
+    - p: 0.6
+      p_eff: 0.6018691588785047
+      rank: 644
+      coverage: 0.8351517848222949
+      nrmse_ceiling: 0.11972749094315978
+    - p: 0.7
+      p_eff: 0.7065420560747664
+      rank: 756
+      coverage: 0.9063727106745688
+      nrmse_ceiling: 0.09005677739461045
+    - p: 0.8
+      p_eff: 0.811214953271028
+      rank: 868
+      coverage: 0.9539745875506122
+      nrmse_ceiling: 0.0628250371305381
+    - p: 0.9
+      p_eff: 0.908411214953271
+      rank: 972
+      coverage: 0.9844235468291043
+      nrmse_ceiling: 0.03605942251556596
+    - p: 1.0
+      p_eff: 1.0
+      rank: 1070
+      coverage: 1.0
+      nrmse_ceiling: 7.657069356575074e-17
+  indep:
+    S: modos de Hodge g+c
+    null_energy_fraction: 0.09114438664524671
+    rows:
+    - p: 0.02
+      p_eff: 0.022429906542056073
+      rank: 24
+      coverage: 0.07383084143471609
+      nrmse_ceiling: 0.28528118340283437
+    - p: 0.05
+      p_eff: 0.059813084112149535
+      rank: 64
+      coverage: 0.15644645342279453
+      nrmse_ceiling: 0.27234616943750806
+    - p: 0.1
+      p_eff: 0.1308411214953271
+      rank: 140
+      coverage: 0.27875054629703017
+      nrmse_ceiling: 0.25181951705236466
+    - p: 0.15
+      p_eff: 0.15327102803738318
+      rank: 164
+      coverage: 0.30330750813143803
+      nrmse_ceiling: 0.24742875097441075
+    - p: 0.2
+      p_eff: 0.205607476635514
+      rank: 220
+      coverage: 0.36571722797589834
+      nrmse_ceiling: 0.2360117941789397
+    - p: 0.3
+      p_eff: 0.3102803738317757
+      rank: 332
+      coverage: 0.5097997865219328
+      nrmse_ceiling: 0.2075321439138812
+    - p: 0.4
+      p_eff: 0.4
+      rank: 428
+      coverage: 0.6293004788628542
+      nrmse_ceiling: 0.18058653005725323
+    - p: 0.5
+      p_eff: 0.5121495327102804
+      rank: 548
+      coverage: 0.7551225894400297
+      nrmse_ceiling: 0.14680227502534576
+    - p: 0.6
+      p_eff: 0.6018691588785047
+      rank: 644
+      coverage: 0.8337327632972982
+      nrmse_ceiling: 0.12089798864300906
+    - p: 0.7
+      p_eff: 0.7065420560747664
+      rank: 756
+      coverage: 0.9054155466661971
+      nrmse_ceiling: 0.09100320596822335
+    - p: 0.8
+      p_eff: 0.811214953271028
+      rank: 868
+      coverage: 0.9535082621988822
+      nrmse_ceiling: 0.06351157280821933
+    - p: 0.9
+      p_eff: 0.908411214953271
+      rank: 972
+      coverage: 0.9842628078708452
+      nrmse_ceiling: 0.036510591595256506
+    - p: 1.0
+      p_eff: 1.0
+      rank: 1070
+      coverage: 1.0
+      nrmse_ceiling: 7.712333602014233e-17

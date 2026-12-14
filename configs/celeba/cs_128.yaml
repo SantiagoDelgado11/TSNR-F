@@ -1,0 +1,8 @@
+# Compressed sensing a 128 x 128: las primeras filas de Hadamard, m / n = 0.2
+# (GSNR usa 0.1: operator.cs_ratio=0.1).
+base: base.yaml
+data:
+  size: 128
+operator:
+  type: cs
+  cs_ratio: 0.2

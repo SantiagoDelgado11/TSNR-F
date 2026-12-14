@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datos descargados (CIFAR-10, CelebA, etc.)
+datasets/
+# Resultados de entrenamiento (modelos, métricas, figuras)
+results/

@@ -1,0 +1,64 @@
+# CelebA (imágenes RGB, k=0) con la configuración del código de GSNR
+# (`predict_sx.py` y `pnp_gnpn_deblur.py`): 10 000 imágenes de entrenamiento,
+# particiones oficiales de validación y test, UNetLeon de 4 niveles (C = 64),
+# Adam con tasa 1e-3 constante, 50 épocas y lotes de 32 y grafo de 8 vecinos.
+# La S de GSNR va entera (p = 1, todos los modos nulos): es su mejor
+# configuración, sin nada del espacio nulo fuera de su alcance.
+#
+# Ruido: GSNR entrena sin ruido y reconstruye con desviación 0.001; aquí se usa
+# 0.001 en las dos fases. La ec. 2 deja las medidas como están, así que el ruido
+# pasa entero a la reconstrucción y pone un techo al PSNR: con varianza 0.05
+# (operator.noise_std=0.2236) ese techo son 13 dB en super-resolución y 18 dB en
+# demosaicing, haga lo que haga la red. `eval_images.py` lo enseña en la fila
+# «Techo de la ec. 2».
+#
+# Con k=0 la descomposición de Hodge solo tiene parte coexacta y armónica (la
+# media de cada canal): TSNR se reduce a GSNR y aquí no se esperan ganancias
+# de PSNR (docs/TSNR_como_subir_rendimiento.md, §0.1). CelebA es el control de
+# escala y el banco de pruebas de métricas, líneas base y mejoras de entrenamiento.
+#
+# Cada tarea hereda de este archivo: sr4_128, blur_128, demosaic_128, cs_128.
+#   python train.py --config configs/celeba/sr4_128.yaml --set method=T2
+
+base: ../base.yaml
+method: T2            # T2 (TSNR) | G (GSNR, S densa; a 128 x 128 pide gsnr.max_pixels=16384) | B1 (red de espacio nulo)
+                      # | tsnr_f (TSNR-F: misma red y mismo protocolo, a la resolución de las medidas)
+
+data:
+  dataset: celeba
+  size: 128           # todas las tareas van a 128 x 128 como mínimo
+  n_train: null       # null = las n_pool imágenes
+  n_pool: 10000
+  n_val: 1000
+  n_test: null
+  resize: stretch
+  root: null          # null = datasets/celeba
+
+operator:
+  noise_std: 0.001    # desviación del ruido de las medidas (imágenes en [0, 1]); el sigma_noise de GSNR
+
+model:
+  base_channel: 64
+  padding: zeros
+  input: adjoint
+
+graph:
+  neighbors: 8        # grid_8nn, la variante por defecto de GSNR (4 = grid_4nn)
+  boundary: open
+
+gsnr:
+  p: 1.0              # fracción de modos nulos en S: P = p * (dimensión del espacio nulo) filas, como el
+                      # `S[:int(S.shape[0] * p)]` del código de GSNR, que barre 1.0, 0.8, 0.6, 0.4, 0.2 y 0.1.
+                      # Con p = 1 entran todos: S^T S = P_N y a GSNR no le queda nada fuera de su alcance
+                      # (con p < 1, lo que S deja fuera no se reconstruye: «Techo de GSNR» en eval_images.py).
+                      # Para comparar con otro valor: --set gsnr.p=0.8
+
+train:
+  epochs: 50
+  eval_epochs: 1
+  batch_size: 32
+  lr: 0.001
+  scheduler: constant # como GSNR
+  seed: 0
+
+out: results/celeba

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tsnr"
+version = "0.2.0"
+description = "Topological Spaces for Null-Space Representation: prueba de concepto"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+# Cotas inferiores = versiones más antiguas que se espera que funcionen; el
+# desarrollo y los tests se hacen con torch 2.11, numpy 2.4, pyyaml 6.0,
+# matplotlib 3.11 y tqdm 4.70 (ver README).
+dependencies = [
+    "torch>=2.4",
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+    "matplotlib>=3.8",
+    "tqdm>=4.60",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+celeba = ["pillow>=10.0"]      # leer los JPEG; torchvision y gdown solo para la descarga automática
+
+[tool.setuptools.packages.find]
+include = ["tsnr*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

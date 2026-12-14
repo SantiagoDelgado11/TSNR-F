@@ -1,0 +1,32 @@
+# TSNR propuesto: un filtro espectral propio por tipo de Hodge.
+#
+#   x_hat = A^+ y + sum_j P_N h_j(T_j) Pi_j G_j(A^T y),     T_j = P_N Pi_j L_k Pi_j P_N
+#
+# En el TSNR de configs/T2.yaml todas las cabezas pasan por el mismo P_N, así
+# que la suma se junta en una sola (sum_j P_N Pi_j G_j = P_N G') y el método es
+# una red de espacio nulo. Aquí cada tipo lleva su h_j(T_j) y ya no se puede
+# juntar:
+#   - T_j usa solo la parte del laplaciano de su tipo: L_g = d0 d0^T para el
+#     gradiente, L_c = d1^T d1 para el rotacional. La cabeza armónica no lleva
+#     filtro (L_h = 0).
+#   - h_j es un polinomio de Chebyshev de T_j, sin autovectores. Arranca como el
+#     escalón de GSNR, con el corte calibrado por tipo para dejar pasar la
+#     fracción gsnr.p de lo que esa cabeza puede poner en el espacio nulo, y sus
+#     coeficientes se aprenden con la red: cada tipo termina con su forma.
+#   - model.heads: auto apaga la cabeza gradiente cuando el campo es solenoidal
+#     (Pi_g x = 0): restringe el alcance por física, no por suavidad.
+# GSNR es el caso de un solo tipo: con k = 0 solo queda T_c = P_N L_0 P_N.
+#
+# El método sigue siendo T2 (mismo tronco); en las tablas sale como «TSNR propuesto».
+#   python train.py --config configs/TP.yaml --set data.kind=coupled
+#   python experiments.py --grid main --methods G T2 TP
+base: base.yaml
+method: T2
+model:
+  heads: auto
+cheb:
+  heads: true
+  laplacian: component
+  filter: step
+  cutoff: auto
+  learnable: true

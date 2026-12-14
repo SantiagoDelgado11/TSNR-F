@@ -1,0 +1,13 @@
+# Super-resolución x4 a 128 x 128: n = 3 * 128^2 = 49 152, m = 3 * 32^2 = 3 072.
+# A esta escala la S densa de GSNR es una matriz de 16 384 x 16 384 por canal:
+#   - method: GC (GSNR-Chebyshev) la sustituye por un filtro sin autovectores y
+#     corre en cualquier equipo;
+#   - method: G (el GSNR original) solo arranca con gsnr.max_pixels=16384, y pide
+#     unos 17 GB de RAM y varios minutos de CPU antes del primer paso.
+base: base.yaml
+data:
+  size: 128
+operator:
+  type: sr
+  factor: 4
+  sr_mode: average

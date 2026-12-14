@@ -1,0 +1,14 @@
+# Deblurring a 128 x 128: núcleo gaussiano de sigma_k = 1 (convolución periódica).
+# El desenfoque no tiene espacio nulo exacto: A^+ es la SVD truncada en `rcond`
+# y, con ruido, amplifica el de la parte medida hasta 1 / rcond; la ec. 2 no lo
+# corrige (se ve en el error del rango, que se reporta aparte). Por eso el corte
+# va con el ruido: con desviación 0.001 se usa 0.05 (el ruido se multiplica por
+# hasta 20 y sigue siendo pequeño); con varianza 0.05 ese corte deja A^+ y por
+# debajo de 0 dB y hay que subirlo (operator.rcond=0.5).
+base: base.yaml
+data:
+  size: 128
+operator:
+  type: blur
+  sigma: 1.0
+  rcond: 0.05

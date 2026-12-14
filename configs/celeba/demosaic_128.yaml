@@ -1,0 +1,8 @@
+# Demosaicing a 128 x 128: mosaico de Bayer (RGGB), un canal por píxel.
+# Es la única de las cuatro tareas en la que la media de cada canal no se mide
+# entera (P_N Pi_h != 0) y la cabeza armónica tiene algo que hacer.
+base: base.yaml
+data:
+  size: 128
+operator:
+  type: mosaic
